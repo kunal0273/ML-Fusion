@@ -16,3 +16,4 @@ tabular_detector.py.old_model_backup
 false_positive_human.csv
 false_negative_ai.csv
 top_20_model_errors.csv
+app_local_backup.py

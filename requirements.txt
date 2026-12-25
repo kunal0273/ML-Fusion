@@ -10,3 +10,5 @@ plotly==7.1.0
 pypdf==6.21.4
 joblib==1.5.3
 xgboost==2.1.4
+huggingface_hub
+huggingface_hub==0.36.2

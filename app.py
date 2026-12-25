@@ -9,10 +9,10 @@ import plotly.express as px
 import torch
 import torch.nn as nn
 from transformers import AutoTokenizer, AutoModel
+from huggingface_hub import snapshot_download
 
 ROOT = Path(__file__).parent
-MODEL_DIR = ROOT / "models" / "deberta_ai_detector_hape_finetuned"
-STATE_PATH = MODEL_DIR / "deberta_ai_detector_final_state.pt"
+HF_REPO_ID = "ksjpr15487/ATTDIAS-DeBERTa"
 
 st.set_page_config(
     page_title="ATTDIAS | AI Text & Data Analyzer",
@@ -112,15 +112,38 @@ class MeanPoolClassifier(nn.Module):
 
 @st.cache_resource
 def load_text_model():
-    if not MODEL_DIR.exists() or not STATE_PATH.exists():
-        raise FileNotFoundError(f"Text model files not found at: {MODEL_DIR}")
-    tokenizer = AutoTokenizer.from_pretrained(str(MODEL_DIR))
-    model = MeanPoolClassifier(AutoModel.from_pretrained(str(MODEL_DIR)))
-    state = torch.load(STATE_PATH, map_location="cpu", weights_only=False)
+    model_dir = Path(
+        snapshot_download(
+            repo_id=HF_REPO_ID,
+            token=True,
+        )
+    )
+
+    state_path = model_dir / "deberta_ai_detector_final_state.pt"
+
+    if not state_path.exists():
+        raise FileNotFoundError(
+            f"Model checkpoint not found in Hugging Face repo: {state_path}"
+        )
+
+    tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
+    model = MeanPoolClassifier(AutoModel.from_pretrained(str(model_dir)))
+
+    state = torch.load(
+        state_path,
+        map_location="cpu",
+        weights_only=False,
+    )
+
     if isinstance(state, dict) and "state_dict" in state:
         state = state["state_dict"]
+
     model.load_state_dict(state, strict=True)
-    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+
+    device = torch.device(
+        "mps" if torch.backends.mps.is_available() else "cpu"
+    )
+
     model.to(device).eval()
     return tokenizer, model, device
 
