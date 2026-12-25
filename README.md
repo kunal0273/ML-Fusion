@@ -1,7 +1,7 @@
 # ATTDIAS
 ### AI Text and Tabular Data Integrity Analysis System
 
-ATTDIAS is a research-oriented AI application designed to analyze textual content for AI-generated text patterns and screen tabular datasets for statistical irregularities that may indicate data integrity concerns.
+ATTDIAS is a  AI application designed to analyze textual content for AI-generated text patterns and screen tabular datasets for statistical irregularities that may indicate data integrity concerns.
 
 The project combines transformer-based text analysis with statistical screening methods in a unified Streamlit interface.
 
